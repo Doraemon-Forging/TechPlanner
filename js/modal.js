@@ -341,7 +341,10 @@ const CLAN_TECH_MEM_MAP = {
     'ct-egg-timer-epic': 'eggTimerEpic',
     'ct-egg-timer-legendary': 'eggTimerLegendary',
     'ct-egg-timer-ultimate': 'eggTimerUltimate',
-    'ct-egg-timer-mythic': 'eggTimerMythic'
+    'ct-egg-timer-mythic': 'eggTimerMythic',
+    'ct-egg-timer-heroic': 'eggTimerHeroic',
+    'ct-egg-timer-infinite': 'eggTimerInfinite',
+    'ct-egg-timer-eternal': 'eggTimerEternal'
 };
 
 window.validateClanTechInput = function(el, maxVal) {
@@ -472,7 +475,10 @@ window.openCombinedClanTechModal = function(initialTab = 'rewards') {
         { id: 'ct-egg-timer-epic',      label: 'Epic Egg Timer',      max: 60, icon: 'cegg3.png' },
         { id: 'ct-egg-timer-legendary', label: 'Legendary Egg Timer', max: 60, icon: 'cegg4.png' },
         { id: 'ct-egg-timer-ultimate',  label: 'Ultimate Egg Timer',  max: 60, icon: 'cegg5.png' },
-        { id: 'ct-egg-timer-mythic',    label: 'Mythic Egg Timer',    max: 60, icon: 'cegg6.png' }
+        { id: 'ct-egg-timer-mythic',    label: 'Mythic Egg Timer',    max: 60, icon: 'cegg6.png' },
+        { id: 'ct-egg-timer-heroic',    label: 'Heroic Egg Timer',    max: 60, icon: 'cegg7.png' },
+        { id: 'ct-egg-timer-infinite',  label: 'Infinite Egg Timer',  max: 60, icon: 'cegg8.png' },
+        { id: 'ct-egg-timer-eternal',   label: 'Eternal Egg Timer',   max: 60, icon: 'cegg9.png' }
     ];
 
     const isWarUnlocked = window.clanTechMemory?.cwMaxUnlocked === 'true';
