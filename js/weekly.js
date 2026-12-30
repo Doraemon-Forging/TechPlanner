@@ -1,7 +1,7 @@
 /**
- * WEEKLY.JS
- * Logic for Daily Totals, Weekly Overview, Individual Rewards,
- * Ascension ETA, and Weekly/Mission Modals
+- WEEKLY.JS
+- Logic for Daily Totals, Weekly Overview, Individual Rewards,
+- Ascension ETA, and Weekly/Mission Modals
  */
 
 // ============================================================================
@@ -267,7 +267,7 @@ function calculateMissionYields(lvl, sub, slots) {
         let sum = 0;
         for (let L = minLv; L <= maxLv; L++) {
             let levelBase = Math.round(base * Math.pow(1.01, L - 1));
-            sum += Math.round(levelBase * techMult);
+            sum += Math.floor((levelBase * techMult) + 1e-9);
         }
         return sum / (maxLv - minLv + 1);
     };
@@ -285,7 +285,7 @@ function calculateMissionYields(lvl, sub, slots) {
             else if (L <= 43) base = 9;
             else base = 10;
 
-            sum += Math.round(base * gpCombinedMult);
+            sum += Math.floor((base * gpCombinedMult) + 1e-9);
         }
         return sum / (maxLv - minLv + 1);
     };
@@ -1375,7 +1375,7 @@ window.openMissionLevelInfoModal = function(levelOverride = null, slotsOverride 
     else if (currentLv <= 43) gpBase = 9;
     else gpBase = 10;
 
-    const gpVal = Math.round(gpBase * currentSlots * gpCombinedMult);
+    const gpVal = Math.floor((gpBase * currentSlots * gpCombinedMult) + 1e-9);
 
     const fmt = (num, isGold) => {
         if (isGold) {
@@ -1388,7 +1388,7 @@ window.openMissionLevelInfoModal = function(levelOverride = null, slotsOverride 
 
     const getLvlBase = (baseVal, lv) => {
         let rawLvBase = Math.round(baseVal * Math.pow(1.01, lv - 1));
-        return Math.round(rawLvBase * currentSlots * generalTechMult);
+        return Math.floor((rawLvBase * currentSlots * generalTechMult) + 1e-9);
     };
 
     const resData = [

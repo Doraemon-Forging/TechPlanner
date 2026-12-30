@@ -273,7 +273,7 @@ function calcForgeDay(forgeLv, hammerAmt, pointsMult) {
     for (let i = 0; i < fRates.length; i++) {
         if (fRates[i] > 0) {
             const basePts = WAR_POINTS_BASE.forgeEquip[i] || 0;
-            const finalPts = Math.round(basePts * pointsMult);
+            const finalPts = Math.floor((basePts * pointsMult) + 1e-9);
             wB += (effHammerB * (fRates[i] / 100)) * finalPts;
             wA += (effHammerA * (fRates[i] / 100)) * finalPts;
         }
@@ -285,7 +285,7 @@ function calcForgeUpgradeDay(forgeAsc, forgeLv, nodesAmt, gemAmt, pointsMultNode
     let nodesB = 0, nodesA = 0;
     let gemsB = 0, gemsA = 0;
     
-    let gemPts = Math.round(WAR_POINTS_BASE.forgeGem * pointsMultGems);
+    let gemPts = Math.floor((WAR_POINTS_BASE.forgeGem * pointsMultGems) + 1e-9);
     gemsB = gemAmt * gemPts;
     gemsA = gemAmt * gemPts;
 
@@ -298,11 +298,11 @@ function calcForgeUpgradeDay(forgeAsc, forgeLv, nodesAmt, gemAmt, pointsMultNode
         const maxNodes = fData[2] || 1;
 
         const fUpgradeCostB = baseCost * (1 - (techForgeDisc.before * 1) / 100);
-        const ptsPerNodeB = Math.floor((fUpgradeCostB / maxNodes) / 1000) * Math.round(WAR_POINTS_BASE.forgeNode * pointsMultNodes);
+        const ptsPerNodeB = Math.floor(((fUpgradeCostB / maxNodes) / 1000) + 1e-9) * Math.floor((WAR_POINTS_BASE.forgeNode * pointsMultNodes) + 1e-9);
         nodesB = ptsPerNodeB * nodesAmt;
 
         const fUpgradeCostA = baseCost * (1 - (techForgeDisc.after * 1) / 100);
-        const ptsPerNodeA = Math.floor((fUpgradeCostA / maxNodes) / 1000) * Math.round(WAR_POINTS_BASE.forgeNode * pointsMultNodes);
+        const ptsPerNodeA = Math.floor((fUpgradeCostA / maxNodes) / 1000) * Math.floor((WAR_POINTS_BASE.forgeNode * pointsMultNodes) + 1e-9);
         nodesA = ptsPerNodeA * nodesAmt;
     }
     return { nodesB, nodesA, gemsB, gemsA };
@@ -332,7 +332,7 @@ function calcSkillDay(skillLv, skillExp, skillAsc, tickets, multSummon, multUpgr
     const yieldsB = calcWarSummonYields(skillLv, skillExp, skillAsc, totalSkillsB, db);
     const yieldsA = calcWarSummonYields(skillLv, skillExp, skillAsc, totalSkillsA, db);
 
-    const ptsPerSummon = Math.round(WAR_POINTS_BASE.skillSummon[0] * multSummon); 
+    const ptsPerSummon = Math.floor((WAR_POINTS_BASE.skillSummon[0] * multSummon) + 1e-9); 
     let sumB = 0, sumA = 0;
     for (let i = 0; i < numRarities; i++) {
         sumB += (yieldsB[i] || 0) * ptsPerSummon;
@@ -355,7 +355,7 @@ function calcSkillDay(skillLv, skillExp, skillAsc, tickets, multSummon, multUpgr
     if(!phasesB.length) phasesB = [{ asc: skillAsc, yields: yieldsB }];
     if(!phasesA.length) phasesA = [{ asc: skillAsc, yields: yieldsA }];
 
-    const ptsPerUp = Math.round(WAR_POINTS_BASE.skillUpgrade[0] * multUpgrade);
+    const ptsPerUp = Math.floor((WAR_POINTS_BASE.skillUpgrade[0] * multUpgrade) + 1e-9);
     const getFracLvl = (amt) => {
         let cur = 1, rem = amt;
         while (cur < 100) { 
@@ -405,11 +405,11 @@ function calcMountDay(mountKey, mergeAmt, multSummon, multMerge) {
     const mYieldB = pullsB * (1 + (techMountChance.before * 2) / 100);
     const mYieldA = pullsA * (1 + (techMountChance.after * 2) / 100);
     
-    const ptsPerSummon = Math.round(WAR_POINTS_BASE.mountSummonBase * multSummon); 
+    const ptsPerSummon = Math.floor((WAR_POINTS_BASE.mountSummonBase * multSummon) + 1e-9); 
     const sumB = mYieldB * ptsPerSummon;
     const sumA = mYieldA * ptsPerSummon;
 
-    const ptsPerMerge = Math.round(WAR_POINTS_BASE.mountMerge * multMerge);
+    const ptsPerMerge = Math.floor((WAR_POINTS_BASE.mountMerge * multMerge) + 1e-9);
     const mergeInpB = mergeAmt * ptsPerMerge;
     const mergeInpA = mergeAmt * ptsPerMerge;
 
@@ -427,12 +427,12 @@ function calcEggDay(hatchAmts, mergeAmt, multHatch, multMerge) {
     const eggBase = (typeof WAR_POINTS_BASE !== 'undefined' && Array.isArray(WAR_POINTS_BASE.eggHatch)) ? WAR_POINTS_BASE.eggHatch : [];
     for (let i = 0; i < hatchAmts.length; i++) {
         const basePts = eggBase[i] || 0;
-        const pts = Math.round(basePts * multHatch);
+        const pts = Math.floor((basePts * multHatch) + 1e-9);
         wHatchB += (hatchAmts[i] || 0) * pts;
         wHatchA += (hatchAmts[i] || 0) * pts;
     }
 
-    const ptsMerge = Math.round((WAR_POINTS_BASE?.eggMerge || 0) * multMerge);
+    const ptsMerge = Math.floor(((WAR_POINTS_BASE?.eggMerge || 0) * multMerge) + 1e-9);
     const wMergeB = mergeAmt * ptsMerge;
     const wMergeA = mergeAmt * ptsMerge;
 
@@ -445,7 +445,7 @@ function calcTechDay(techAmts, multTech) {
     const techBase = (typeof WAR_POINTS_BASE !== 'undefined' && WAR_POINTS_BASE.techUpgrade) ? WAR_POINTS_BASE.techUpgrade : {};
     for (let i = 0; i < tiers.length; i++) {
         const basePts = techBase[tiers[i]] || 0;
-        const pts = Math.round(basePts * multTech);
+        const pts = Math.floor((basePts * multTech) + 1e-9);
         wTechB += (techAmts[i] || 0) * pts;
         wTechA += (techAmts[i] || 0) * pts;
     }
@@ -480,7 +480,7 @@ function updateWarCalc() {
     const m1SkillUp = getClanTechMult('cwUpgradeSkill', 1);
 
     const c1Forge = calcForgeDay(d1ForgeLv, d1Hammer, m1ForgeEq);
-    const c1DungeonPts = Math.round(WAR_POINTS_BASE.dungeonKey * m1Dungeon);
+    const c1DungeonPts = Math.floor((WAR_POINTS_BASE.dungeonKey * m1Dungeon) + 1e-9);
     const c1Skill = calcSkillDay(d1SkillLv, d1SkillExp, d1SkillAsc, d1Ticket, m1SkillSum, m1SkillUp);
 
     let day1 = {
@@ -584,7 +584,7 @@ function updateWarCalc() {
     const m4MountMerge = getClanTechMult('cwMergeMount', 4);
 
     const c4ForgeUp = calcForgeUpgradeDay(d4ForgeAsc, d4ForgeLv, d4ForgeNodes, d4ForgeGem, m4ForgeUp, m4ForgeUp);
-    const c4DungeonPts = Math.round(WAR_POINTS_BASE.dungeonKey * m4Dungeon);
+    const c4DungeonPts = Math.floor((WAR_POINTS_BASE.dungeonKey * m4Dungeon) + 1e-9);
     const c4Mount = calcMountDay(d4MountKey, d4MountMerge, m4MountSum, m4MountMerge);
 
     let day4 = {
@@ -816,7 +816,7 @@ function updateWarCalc() {
                     ${label}
                 </div>
                 <div style="flex: 0 0 30%; font-family: 'Fredoka', sans-serif !important; font-weight: 600 !important; font-size: 1rem !important; color: #000 !important; text-align: right; -webkit-text-stroke: 0px !important; box-sizing: border-box;">
-                    ${Math.round(points).toLocaleString('en-US')}
+                    ${Math.floor(points + 1e-9).toLocaleString('en-US')}
                 </div>
             </div>`;
         };

@@ -93,112 +93,105 @@ function setMainView(viewName) {
 }
 
 function setSidebarPanel(panelName) {
-    const scrollWrapper = document.querySelector('.sidebar-scroll-wrapper');
-    const rightPaneWrapper = document.querySelector('.right-pane-wrapper');
+    const scrollWrapper = document.querySelector('.sidebar-scroll-wrapper');
+    const rightPaneWrapper = document.querySelector('.right-pane-wrapper'); 
 
-    if (scrollWrapper) scrollMemory.panels[currentPanel] = scrollWrapper.scrollTop;
-    if (rightPaneWrapper) Reflect.set(scrollMemory.panels, currentPanel + "_rp", rightPaneWrapper.scrollTop);
-    Reflect.set(scrollMemory.panels, currentPanel + "_win", window.scrollY || document.documentElement.scrollTop || 0);
+    if (scrollWrapper) scrollMemory.panels[currentPanel] = scrollWrapper.scrollTop;
+    if (rightPaneWrapper) Reflect.set(scrollMemory.panels, currentPanel + "_rp", rightPaneWrapper.scrollTop);
+    Reflect.set(scrollMemory.panels, currentPanel + "_win", window.scrollY || document.documentElement.scrollTop || 0);
 
-    if (scrollWrapper) scrollWrapper.scrollTop = 0;
-    if (rightPaneWrapper) rightPaneWrapper.scrollTop = 0;
-    window.scrollTo(0, 0);
+    if (scrollWrapper) scrollWrapper.scrollTop = 0;
+    if (rightPaneWrapper) rightPaneWrapper.scrollTop = 0;
+    window.scrollTo(0, 0);
 
-    const panels = ['logs', 'calc', 'egg', 'stats', 'daily', 'weekly', 'war', 'pet', 'equipment', 'summon', 'help', 'gem'];
+    const panels =['logs', 'calc', 'egg', 'stats', 'daily', 'weekly', 'war', 'pet', 'equipment', 'summon', 'help', 'gem'];
+    
+    panels.forEach(p => {
+        const el = document.getElementById('panel-' + p); if (el) el.style.display = 'none';
+        const btn = document.getElementById('btn-' + p); if (btn) btn.classList.remove('active-tool');
+    });
+    
+    const target = document.getElementById('panel-' + panelName); if (target) target.style.display = 'block';
+    const activeBtn = document.getElementById('btn-' + panelName); if (activeBtn) activeBtn.classList.add('active-tool');
 
-    panels.forEach(p => {
-        const el = document.getElementById('panel-' + p); if (el) el.style.display = 'none';
-        const btn = document.getElementById('btn-' + p); if (btn) btn.classList.remove('active-tool');
-    });
+    const sidebarHeader = document.querySelector('.sidebar-header');
+    if (sidebarHeader) sidebarHeader.style.setProperty('display', panelName === 'logs' ? '' : 'none', panelName !== 'logs' ? 'important' : '');
 
-    const target = document.getElementById('panel-' + panelName); if (target) target.style.display = 'block';
-    const activeBtn = document.getElementById('btn-' + panelName); if (activeBtn) activeBtn.classList.add('active-tool');
+    const fhTitle = document.getElementById('fh-title');
+    const fhIcon = document.getElementById('fh-icon');
+    if (fhTitle && fhIcon) {
+        const titles = {
+            logs: { t: 'SCHEDULE', i: '📜' },
+            stats: { t: 'STATS', i: '📊' },
+            daily: { t: 'DAILY GAIN', i: '📅' },
+            weekly: { t: 'WEEKLY GAIN', i: '📆' },
+            calc: { t: 'FORGE CALC', i: '🔨' },
+            war: { t: 'WAR CALC', i: '⚔️' },
+            egg: { t: 'EGG PLANNER', i: '🥚' },
+            pet: { t: 'PET & MOUNT', i: '🐾' },
+            equipment: { t: 'EQUIPMENT', i: '🛡️' },
+            summon: { t: 'SUMMON CALC', i: '✨' },
+            help: { t: 'HELP', i: '❓' },
+            gem: { t: 'GEM CALC', i: '💎' } 
+        };
+        if (titles[panelName]) {
+            fhTitle.innerText = titles[panelName].t;
+            fhIcon.innerHTML = titles[panelName].i;
+        }
+    }
 
-    const sidebarHeader = document.querySelector('.sidebar-header');
-    if (sidebarHeader) sidebarHeader.style.setProperty('display', panelName === 'logs' ? '' : 'none', panelName !== 'logs' ? 'important' : '');
+    document.body.classList.remove(...ALL_VIEW_CLASSES);
+    document.body.classList.add(panelName === 'logs' ? 'view-log' : 'view-' + panelName);
 
-    const fhTitle = document.getElementById('fh-title');
-    const fhIcon = document.getElementById('fh-icon');
-    if (fhTitle && fhIcon) {
-        const titles = {
-            logs: { t: 'SCHEDULE', i: '📜' },
-            stats: { t: 'STATS', i: '📊' },
-            daily: { t: 'DAILY GAIN', i: '📅' },
-            weekly: { t: 'WEEKLY GAIN', i: '📆' },
-            calc: { t: 'FORGE CALC', i: '🔨' },
-            war: { t: 'WAR CALC', i: '⚔️' },
-            egg: { t: 'EGG PLANNER', i: '🥚' },
-            pet: { t: 'PET & MOUNT', i: '🐾' },
-            equipment: { t: 'EQUIPMENT', i: '🛡️' },
-            summon: { t: 'SUMMON CALC', i: '✨' },
-            help: { t: 'HELP', i: '❓' },
-            gem: { t: 'GEM CALC', i: '💎' }
-        };
-        if (titles[panelName]) {
-            fhTitle.innerText = titles[panelName].t;
-            fhIcon.innerHTML = titles[panelName].i;
-        }
-    }
+    const capLogs = document.getElementById('capsule-logs');
+    const capEgg = document.getElementById('capsule-egg');
+    if (capLogs) capLogs.style.display = (panelName === 'logs') ? 'flex' : 'none';
+    if (capEgg) capEgg.style.display = (panelName === 'egg') ? 'flex' : 'none';
 
-    document.body.classList.remove(...ALL_VIEW_CLASSES);
-    document.body.classList.add(panelName === 'logs' ? 'view-log' : 'view-' + panelName);
+    if (window.innerWidth <= 768) {
+        const moreMenu = document.getElementById('mobile-more-view'); 
+        if (moreMenu) moreMenu.classList.remove('active');
+    }
 
-    const capLogs = document.getElementById('capsule-logs');
-    const capEgg = document.getElementById('capsule-egg');
-    if (capLogs) capLogs.style.display = (panelName === 'logs') ? 'flex' : 'none';
-    if (capEgg) capEgg.style.display = (panelName === 'egg') ? 'flex' : 'none';
+    if (typeof updateRightPaneVisuals === 'function') updateRightPaneVisuals(panelName);
+    
+    if (panelName === 'logs') { const val = document.getElementById('start-date').value; if (val) safeSyncDropdowns(val, 'dm'); }
+    if (panelName === 'stats' && typeof renderStats === 'function') renderStats();
+    if (panelName === 'calc') { if (typeof updateCalculator === 'function') updateCalculator(); const val = document.getElementById('calc-start-date').value; if (val) safeSyncDropdowns(val, 'cm'); }
+    if (panelName === 'egg') {
+        if (typeof populateEggDropdowns === 'function') populateEggDropdowns();
+        let val = document.getElementById('egg-date-desktop').value;
+        const mainVal = document.getElementById('start-date').value;
+        if (!val && mainVal && typeof syncEggDate === 'function') { syncEggDate(mainVal); val = mainVal; }
+        if (val) safeSyncDropdowns(val, 'em');
+        if (typeof renderEggLog === 'function') renderEggLog();
+    }
+    if (panelName === 'daily' && typeof updateDaily === 'function') updateDaily();
+    if (panelName === 'weekly' && typeof updateWeekly === 'function') updateWeekly();
+    if (panelName === 'war' && typeof updateWarCalc === 'function') updateWarCalc();
+    if (panelName === 'pet') {
+        if (typeof updatePetMount === 'function') updatePetMount();
+        if (typeof updateMergeResult === 'function') updateMergeResult();
+        if (typeof updateMountMergeResult === 'function') updateMountMergeResult();
+    }
+    if (panelName === 'equipment') {
+        if (typeof updateEquipment === 'function') updateEquipment();
+    }
+    
+    if (panelName === 'summon') {
+        if (typeof toggleSummonTab === 'function') toggleSummonTab('skill');
+    }
 
-    if (window.innerWidth <= 768) {
-        const moreMenu = document.getElementById('mobile-more-view');
-        if (moreMenu) moreMenu.classList.remove('active');
-    }
-
-    if (typeof updateRightPaneVisuals === 'function') updateRightPaneVisuals(panelName);
-
-    if (panelName === 'logs') { const val = document.getElementById('start-date').value; if (val) safeSyncDropdowns(val, 'dm'); }
-    if (panelName === 'stats' && typeof renderStats === 'function') renderStats();
-    if (panelName === 'calc') { if (typeof updateCalculator === 'function') updateCalculator(); const val = document.getElementById('calc-start-date').value; if (val) safeSyncDropdowns(val, 'cm'); }
-    if (panelName === 'egg') {
-        if (typeof populateEggDropdowns === 'function') populateEggDropdowns();
-        let val = document.getElementById('egg-date-desktop').value;
-        const mainVal = document.getElementById('start-date').value;
-        if (!val && mainVal && typeof syncEggDate === 'function') { syncEggDate(mainVal); val = mainVal; }
-        if (val) safeSyncDropdowns(val, 'em');
-        if (typeof renderEggLog === 'function') renderEggLog();
-    }
-    if (panelName === 'daily' && typeof updateDaily === 'function') updateDaily();
-    if (panelName === 'weekly' && typeof updateWeekly === 'function') updateWeekly();
-    if (panelName === 'war' && typeof updateWarCalc === 'function') updateWarCalc();
-    if (panelName === 'pet') {
-        if (typeof updatePetMount === 'function') updatePetMount();
-        if (typeof updateMergeResult === 'function') updateMergeResult();
-        if (typeof updateMountMergeResult === 'function') updateMountMergeResult();
-    }
-    if (panelName === 'equipment') {
-        if (typeof updateEquipment === 'function') updateEquipment();
-    }
-
-    if (panelName === 'summon') {
-        if (typeof toggleSummonTab === 'function') toggleSummonTab('skill');
-    }
-
-    if (panelName === 'gem') {
-        if (typeof updateGemToTime === 'function') updateGemToTime();
-        if (typeof updateTimeToGem === 'function') updateTimeToGem();
-        if (typeof updateEggGemToTime === 'function') updateEggGemToTime();
-        if (typeof updateGemsToEggs === 'function') updateGemsToEggs();
-    }
-
-    currentPanel = panelName;
-    let savedWrapper = scrollMemory.panels[panelName] || 0;
-    let savedRp = Reflect.get(scrollMemory.panels, panelName + "_rp") || 0;
-    let savedWin = Reflect.get(scrollMemory.panels, panelName + "_win") || 0;
-
-    if (scrollWrapper) scrollWrapper.scrollTop = savedWrapper;
-    if (rightPaneWrapper) rightPaneWrapper.scrollTop = savedRp;
-    window.scrollTo(0, savedWin);
-    document.documentElement.scrollTop = savedWin;
-    document.body.scrollTop = savedWin;
+    currentPanel = panelName;
+    let savedWrapper = scrollMemory.panels[panelName] || 0;
+    let savedRp = Reflect.get(scrollMemory.panels, panelName + "_rp") || 0; 
+    let savedWin = Reflect.get(scrollMemory.panels, panelName + "_win") || 0;
+    
+    if (scrollWrapper) scrollWrapper.scrollTop = savedWrapper;
+    if (rightPaneWrapper) rightPaneWrapper.scrollTop = savedRp; 
+    window.scrollTo(0, savedWin);
+    document.documentElement.scrollTop = savedWin;
+    document.body.scrollTop = savedWin;
 }
 
 function switchMobileView(viewName) {
@@ -303,34 +296,34 @@ function captureFullState() {
 
     return {
         setupLevels: (typeof setupLevels !== 'undefined') ? JSON.parse(JSON.stringify(setupLevels)) : {},
-        planQueue: (typeof planQueue !== 'undefined') ? JSON.parse(JSON.stringify(planQueue)) : [],
+        planQueue: (typeof planQueue !== 'undefined') ? JSON.parse(JSON.stringify(planQueue)) :[],
         startDate: getVal('start-date'),
         exactStartDate: exactTime,
-        calcData: {
-            world: getVal('calc-world'),
-            stage: getVal('calc-stage'),
-            forgeAsc: getVal('calc-forge-asc'),
-            forgeLv: getVal('calc-forge-lv'),
+        calcData: { 
+            world: getVal('calc-world'), 
+            stage: getVal('calc-stage'), 
+            forgeAsc: getVal('calc-forge-asc'), 
+            forgeLv: getVal('calc-forge-lv'), 
             targetForgeAsc: getVal('calc-target-forge-asc'),
-            targetForgeLv: getVal('calc-target-forge-lv'),
-            hammers: getVal('calc-hammers'),
-            target: getVal('calc-target'),
-            calcStart: getVal('calc-start-date')
+            targetForgeLv: getVal('calc-target-forge-lv'), 
+            hammers: getVal('calc-hammers'), 
+            target: getVal('calc-target'), 
+            calcStart: getVal('calc-start-date') 
         },
-        eggData: { queue: (typeof eggPlanQueue !== 'undefined') ? JSON.parse(JSON.stringify(eggPlanQueue)) : [], start: getVal('egg-date-desktop') },
-        dailyData: {
+        eggData: { queue: (typeof eggPlanQueue !== 'undefined') ? JSON.parse(JSON.stringify(eggPlanQueue)) :[], start: getVal('egg-date-desktop') },
+        dailyData: { 
             thiefLvl: getVal('thief-lvl'), thiefSub: getVal('thief-sub'),
             ghostLvl: getVal('ghost-lvl'), ghostSub: getVal('ghost-sub'),
             invLvl: getVal('inv-lvl'), invSub: getVal('inv-sub'),
             zombieLvl: getVal('zombie-lvl'), zombieSub: getVal('zombie-sub')
         },
-        weeklyData: {
+        weeklyData: { 
             league: getVal('weekly-league'), rank: getVal('weekly-rank'),
             leagueMode: getVal('weekly-league-mode'), league2: getVal('weekly-league-2'), rank2: getVal('weekly-rank-2'),
             warTier: getVal('weekly-war-tier'), warWinRate: getVal('weekly-war-win-rate'),
             indiv: getVal('weekly-indiv'),
             race: getVal('weekly-race'),
-            potionAsc: getVal('weekly-potion-asc'),
+            potionAsc: getVal('weekly-potion-asc'), 
             ascSkillAsc: getVal('asc-skill-asc'), ascSkillLv: getVal('asc-skill-lv'), ascSkillExp: getVal('asc-skill-exp'), ascSkillInv: getVal('asc-skill-inv'), ascSkillTargetAsc: getVal('asc-skill-target-asc'), ascSkillTargetLv: getVal('asc-skill-target-lv'),
             ascPetAsc: getVal('asc-pet-asc'), ascPetLv: getVal('asc-pet-lv'), ascPetExp: getVal('asc-pet-exp'), ascPetInv: getVal('asc-pet-inv'), ascPetTargetAsc: getVal('asc-pet-target-asc'), ascPetTargetLv: getVal('asc-pet-target-lv'),
             ascMountAsc: getVal('asc-mount-asc'), ascMountLv: getVal('asc-mount-lv'), ascMountExp: getVal('asc-mount-exp'), ascMountInv: getVal('asc-mount-inv'), ascMountTargetAsc: getVal('asc-mount-target-asc'), ascMountTargetLv: getVal('asc-mount-target-lv')
@@ -339,28 +332,28 @@ function captureFullState() {
         missionSlotsData: window.missionSlotsMemory,
         warCalcData: {
             // Day 1
-            d1ForgeAsc: getVal('wc-d1-forge-asc'), d1ForgeLv: getVal('wc-d1-forge-lv'), hammer: getVal('wc-hammer'), dungeonKey: getVal('wc-dungeon-key'),
+            d1ForgeLv: getVal('wc-d1-forge-lv'), hammer: getVal('wc-hammer'), dungeonKey: getVal('wc-dungeon-key'),
             skillAsc: getVal('wc-skill-asc'), skillLv: getVal('wc-skill-lv'), skillExp: getVal('wc-skill-exp'), ticket: getVal('wc-ticket'),
 
             // Day 2
-            d2ForgeAsc: getVal('wc-d2-forge-asc'), d2ForgeLv: getVal('wc-d2-forge-lv'), forgeNodes: getVal('wc-forge-nodes'), forgeGem: getVal('wc-forge-gem'),
-            techI: getVal('wc-tech-I'), techII: getVal('wc-tech-II'), techIII: getVal('wc-tech-III'), techIV: getVal('wc-tech-IV'), techV: getVal('wc-tech-V'), techVI: getVal('wc-tech-VI'),
+            d2ForgeLv: getVal('wc-d2-forge-lv'), forgeNodes: getVal('wc-forge-nodes'), forgeGem: getVal('wc-forge-gem'),
+            techI: getVal('wc-tech-I'), techII: getVal('wc-tech-II'), techIII: getVal('wc-tech-III'), techIV: getVal('wc-tech-IV'), techV: getVal('wc-tech-V'),
             mountKey: getVal('wc-mount-key'), mergeMountTotal: getVal('wc-merge-mount-total'),
 
             // Day 3
-            d3ForgeAsc: getVal('wc-d3-forge-asc'), d3ForgeLv: getVal('wc-d3-forge-lv'), d3Hammer: getVal('wc-d3-hammer'),
+            d3ForgeLv: getVal('wc-d3-forge-lv'), d3Hammer: getVal('wc-d3-hammer'),
             d3SkillAsc: getVal('wc-d3-skill-asc'), d3SkillLv: getVal('wc-d3-skill-lv'), d3SkillExp: getVal('wc-d3-skill-exp'), d3Ticket: getVal('wc-d3-ticket'),
-            hatch: ['common', 'rare', 'epic', 'legendary', 'ultimate', 'mythic', 'heroic', 'infinite', 'eternal'].map(c => getVal(`wc-hatch-${c}`)),
+            hatch: ['common', 'rare', 'epic', 'legendary', 'ultimate', 'mythic'].map(c => getVal(`wc-hatch-${c}`)),
             mergePetTotal: getVal('wc-merge-pet-total'),
 
             // Day 4
-            d4ForgeAsc: getVal('wc-d4-forge-asc'), d4ForgeLv: getVal('wc-d4-forge-lv'), d4ForgeNodes: getVal('wc-d4-forge-nodes'), d4ForgeGem: getVal('wc-d4-forge-gem'),
+            d4ForgeLv: getVal('wc-d4-forge-lv'), d4ForgeNodes: getVal('wc-d4-forge-nodes'), d4ForgeGem: getVal('wc-d4-forge-gem'),
             d4DungeonKey: getVal('wc-d4-dungeon-key'), d4MountKey: getVal('wc-d4-mount-key'), d4MergeMountTotal: getVal('wc-d4-merge-mount-total'),
 
             // Day 5
-            d5ForgeAsc: getVal('wc-d5-forge-asc'), d5ForgeLv: getVal('wc-d5-forge-lv'), d5Hammer: getVal('wc-d5-hammer'),
-            d5TechI: getVal('wc-d5-tech-I'), d5TechII: getVal('wc-d5-tech-II'), d5TechIII: getVal('wc-d5-tech-III'), d5TechIV: getVal('wc-d5-tech-IV'), d5TechV: getVal('wc-d5-tech-V'), d5TechVI: getVal('wc-d5-tech-VI'),
-            d5Hatch: ['common', 'rare', 'epic', 'legendary', 'ultimate', 'mythic', 'heroic', 'infinite', 'eternal'].map(c => getVal(`wc-d5-hatch-${c}`)),
+            d5ForgeLv: getVal('wc-d5-forge-lv'), d5Hammer: getVal('wc-d5-hammer'),
+            d5TechI: getVal('wc-d5-tech-I'), d5TechII: getVal('wc-d5-tech-II'), d5TechIII: getVal('wc-d5-tech-III'), d5TechIV: getVal('wc-d5-tech-IV'), d5TechV: getVal('wc-d5-tech-V'),
+            d5Hatch: ['common', 'rare', 'epic', 'legendary', 'ultimate', 'mythic'].map(c => getVal(`wc-d5-hatch-${c}`)),
             d5MergePetTotal: getVal('wc-d5-merge-pet-total')
         },
         petData: {
@@ -371,12 +364,12 @@ function captureFullState() {
             mergePet: {
                 tRarity: getVal('merge-target-rarity'), tId: getVal('merge-target-id'), tLvl: getVal('merge-target-lvl'), tExp: getVal('merge-target-exp'),
                 fRarity: getVal('merge-fodder-rarity'), fId: getVal('merge-fodder-id'), fLvl: getVal('merge-fodder-lvl'), fExp: getVal('merge-fodder-exp'),
-                bulk: ['common', 'rare', 'epic', 'legendary', 'ultimate', 'mythic'].map(c => getVal(`bulk-${c}`))
+                bulk:['common', 'rare', 'epic', 'legendary', 'ultimate', 'mythic'].map(c => getVal(`bulk-${c}`))
             },
             mergeMount: {
                 tRarity: getVal('mount-target-rarity'), tLvl: getVal('mount-target-lvl'), tExp: getVal('mount-target-exp'),
                 fRarity: getVal('mount-fodder-rarity'), fLvl: getVal('mount-fodder-lvl'), fExp: getVal('mount-fodder-exp'),
-                bulk: ['common', 'rare', 'epic', 'legendary', 'ultimate', 'mythic'].map(c => getVal(`bulk-mount-${c}`))
+                bulk:['common', 'rare', 'epic', 'legendary', 'ultimate', 'mythic'].map(c => getVal(`bulk-mount-${c}`))
             }
         },
         summonData: {
@@ -397,20 +390,11 @@ function captureFullState() {
             avgTier: getVal('eq-avg-tier'),
             avgWeapon: getVal('eq-avg-weapon-type')
         },
-        gemData: {
-            gemInput: getVal('calc-gem-input'),
-            timeD: getVal('calc-time-d'),
-            timeH: getVal('calc-time-h'),
-            timeM: getVal('calc-time-m'),
-            timeS: getVal('calc-time-s'),
-            eggGemTimeInput: getVal('calc-egg-gem-time-input'),
-            eggGemInput: getVal('calc-egg-gem-input')
-        },
-        refTableData: window.refTablePrefs,
+        refTableData: window.refTablePrefs, 
         warConfig: (typeof warConfig !== 'undefined') ? warConfig : { day: 2, hour: 12, min: 0, ampm: 'AM' },
         activeTree: (typeof activeTreeKey !== 'undefined') ? activeTreeKey : 'forge',
         ongoingForgeSnapshot: (typeof window.ongoingForgeSnapshot !== 'undefined') ? window.ongoingForgeSnapshot : null,
-        forgeGemsMemory: window.forgeGemsMemory
+        forgeGemsMemory: window.forgeGemsMemory 
     };
 }
 
@@ -422,37 +406,37 @@ function loadState(d) {
 
     if (d.setupLevels && typeof setupLevels !== 'undefined') { Object.keys(setupLevels).forEach(k => delete setupLevels[k]); Object.assign(setupLevels, d.setupLevels); }
     if (d.planQueue && typeof planQueue !== 'undefined') { planQueue.length = 0; planQueue.push(...d.planQueue); }
-
+    
     const dateInput = document.getElementById('start-date');
     if (dateInput) dateInput.removeAttribute('data-exact-time');
 
-    const sDate = d.startDate || d.start;
-    if (sDate) {
-        safeSetVal('start-date', sDate);
-        safeSyncDropdowns(sDate, 'dm');
+    const sDate = d.startDate || d.start; 
+    if (sDate) { 
+        safeSetVal('start-date', sDate); 
+        safeSyncDropdowns(sDate, 'dm'); 
         if (d.exactStartDate && dateInput) {
             dateInput.setAttribute('data-exact-time', d.exactStartDate);
         }
     }
 
-    if (d.warConfig && typeof warConfig !== 'undefined') {
-        warConfig = d.warConfig;
-        if (warConfig.min === undefined) warConfig.min = 0;
-        safeSetVal('war-day', warConfig.day); safeSetVal('war-hour', warConfig.hour); safeSetVal('war-min', warConfig.min); safeSetVal('war-ampm', warConfig.ampm);
+    if (d.warConfig && typeof warConfig !== 'undefined') { 
+        warConfig = d.warConfig; 
+        if (warConfig.min === undefined) warConfig.min = 0; 
+        safeSetVal('war-day', warConfig.day); safeSetVal('war-hour', warConfig.hour); safeSetVal('war-min', warConfig.min); safeSetVal('war-ampm', warConfig.ampm); 
     }
-
+    
     if (d.ongoingForgeSnapshot) window.ongoingForgeSnapshot = d.ongoingForgeSnapshot;
-
+    
     if (d.forgeGemsMemory) window.forgeGemsMemory = d.forgeGemsMemory;
     else window.forgeGemsMemory = {};
-
-    try {
-        if (d.calcData) {
-            safeSetVal('calc-world', d.calcData.world);
-            safeSetVal('calc-stage', d.calcData.stage);
+    
+    try { 
+        if (d.calcData) { 
+            safeSetVal('calc-world', d.calcData.world); 
+            safeSetVal('calc-stage', d.calcData.stage); 
 
             if (d.calcData.forgeAsc !== undefined) safeSetVal('calc-forge-asc', d.calcData.forgeAsc);
-            safeSetVal('calc-forge-lv', d.calcData.forgeLv);
+            safeSetVal('calc-forge-lv', d.calcData.forgeLv); 
 
             if (d.calcData.targetForgeAsc !== undefined) safeSetVal('calc-target-forge-asc', d.calcData.targetForgeAsc);
             safeSetVal('calc-target-forge-lv', d.calcData.targetForgeLv);
@@ -461,18 +445,18 @@ function loadState(d) {
 
             if (d.calcData.targetForgeAsc !== undefined) safeSetVal('calc-target-forge-asc', d.calcData.targetForgeAsc);
             safeSetVal('calc-target-forge-lv', d.calcData.targetForgeLv);
-
-            safeSetVal('calc-hammers', d.calcData.hammers);
-            safeSetVal('calc-target', d.calcData.target);
-            if (d.calcData.calcStart) {
-                safeSetVal('calc-start-date', d.calcData.calcStart);
-                safeSyncDropdowns(d.calcData.calcStart, 'cm');
-            }
-        }
+            
+            safeSetVal('calc-hammers', d.calcData.hammers); 
+            safeSetVal('calc-target', d.calcData.target); 
+            if (d.calcData.calcStart) { 
+                safeSetVal('calc-start-date', d.calcData.calcStart); 
+                safeSyncDropdowns(d.calcData.calcStart, 'cm'); 
+            } 
+        } 
     } catch (e) {}
-
-    try { if (typeof eggPlanQueue !== 'undefined' && d.eggData) { eggPlanQueue.length = 0; eggPlanQueue.push(...(d.eggData.queue || [])); if (d.eggData.start) { safeSetVal('egg-date-desktop', d.eggData.start); safeSyncDropdowns(d.eggData.start, 'em'); } } } catch (e) {}
-
+    
+    try { if (typeof eggPlanQueue !== 'undefined' && d.eggData) { eggPlanQueue.length = 0; eggPlanQueue.push(...(d.eggData.queue ||[])); if (d.eggData.start) { safeSetVal('egg-date-desktop', d.eggData.start); safeSyncDropdowns(d.eggData.start, 'em'); } } } catch (e) {}
+    
     try {
         if (d.dailyData) {
             safeSetVal('thief-lvl', d.dailyData.thiefLvl); safeSetVal('thief-sub', d.dailyData.thiefSub);
@@ -485,9 +469,9 @@ function loadState(d) {
     try {
         if (d.weeklyData) {
             safeSetVal('weekly-league', d.weeklyData.league); safeSetVal('weekly-rank', d.weeklyData.rank);
-
+            
             if (d.weeklyData.leagueMode !== undefined) safeSetVal('weekly-league-mode', d.weeklyData.leagueMode);
-
+            
             if (typeof updateSecondaryLeagueOptions === 'function') updateSecondaryLeagueOptions();
 
             if (d.weeklyData.league2 !== undefined) safeSetVal('weekly-league-2', d.weeklyData.league2);
@@ -495,12 +479,12 @@ function loadState(d) {
 
             safeSetVal('weekly-war-tier', d.weeklyData.warTier);
             let savedWinRate = d.weeklyData.warWinRate;
-            if (savedWinRate === undefined) savedWinRate = 100;
+            if (savedWinRate === undefined) savedWinRate = 100; 
             safeSetVal('weekly-war-win-rate', savedWinRate);
             safeSetVal('weekly-indiv', d.weeklyData.indiv);
-
+            
             if (d.weeklyData.race !== undefined) safeSetVal('weekly-race', d.weeklyData.race);
-            if (d.weeklyData.potionAsc !== undefined) safeSetVal('weekly-potion-asc', d.weeklyData.potionAsc);
+            if (d.weeklyData.potionAsc !== undefined) safeSetVal('weekly-potion-asc', d.weeklyData.potionAsc); 
 
             if (d.weeklyData.ascSkillAsc !== undefined) safeSetVal('asc-skill-asc', d.weeklyData.ascSkillAsc);
             safeSetVal('asc-skill-lv', d.weeklyData.ascSkillLv); safeSetVal('asc-skill-exp', d.weeklyData.ascSkillExp); safeSetVal('asc-skill-inv', d.weeklyData.ascSkillInv);
@@ -533,15 +517,6 @@ function loadState(d) {
             safeSetVal('ct-pot-win', d.clanTechData.potWin);
             safeSetVal('ct-pot-lose', d.clanTechData.potLose);
             safeSetVal('ct-pot-race', d.clanTechData.potRace);
-            safeSetVal('ct-egg-timer-common', d.clanTechData.eggTimerCommon || '');
-            safeSetVal('ct-egg-timer-rare', d.clanTechData.eggTimerRare || '');
-            safeSetVal('ct-egg-timer-epic', d.clanTechData.eggTimerEpic || '');
-            safeSetVal('ct-egg-timer-legendary', d.clanTechData.eggTimerLegendary || '');
-            safeSetVal('ct-egg-timer-ultimate', d.clanTechData.eggTimerUltimate || '');
-            safeSetVal('ct-egg-timer-mythic', d.clanTechData.eggTimerMythic || '');
-            safeSetVal('ct-egg-timer-heroic', d.clanTechData.eggTimerHeroic || '');
-            safeSetVal('ct-egg-timer-infinite', d.clanTechData.eggTimerInfinite || '');
-            safeSetVal('ct-egg-timer-eternal', d.clanTechData.eggTimerEternal || '');
         }
     } catch (e) {}
 
@@ -557,42 +532,34 @@ function loadState(d) {
     try {
         if (d.warCalcData) {
             // Day 1
-            safeSetVal('wc-d1-forge-asc', d.warCalcData.d1ForgeAsc !== undefined ? d.warCalcData.d1ForgeAsc : 0);
-            if (typeof syncWarForgeDropdown === 'function') syncWarForgeDropdown(1);
             safeSetVal('wc-d1-forge-lv', d.warCalcData.d1ForgeLv || d.warCalcData.forgeLv || 20);
             safeSetVal('wc-hammer', d.warCalcData.hammer);
             safeSetVal('wc-dungeon-key', d.warCalcData.dungeonKey);
             if (d.warCalcData.skillAsc !== undefined) safeSetVal('wc-skill-asc', d.warCalcData.skillAsc);
-            safeSetVal('wc-skill-lv', d.warCalcData.skillLv);
+            safeSetVal('wc-skill-lv', d.warCalcData.skillLv); 
             safeSetVal('wc-skill-exp', d.warCalcData.skillExp);
             safeSetVal('wc-ticket', d.warCalcData.ticket);
-
+            
             // Day 2
-            safeSetVal('wc-d2-forge-asc', d.warCalcData.d2ForgeAsc !== undefined ? d.warCalcData.d2ForgeAsc : 0);
-            if (typeof syncWarForgeDropdown === 'function') syncWarForgeDropdown(2);
             safeSetVal('wc-d2-forge-lv', d.warCalcData.d2ForgeLv || d.warCalcData.forgeLv || 20);
             safeSetVal('wc-forge-nodes', d.warCalcData.forgeNodes || 0);
             safeSetVal('wc-forge-gem', d.warCalcData.forgeGem);
-            safeSetVal('wc-tech-I', d.warCalcData.techI); safeSetVal('wc-tech-II', d.warCalcData.techII); safeSetVal('wc-tech-III', d.warCalcData.techIII); safeSetVal('wc-tech-IV', d.warCalcData.techIV); safeSetVal('wc-tech-V', d.warCalcData.techV); safeSetVal('wc-tech-VI', d.warCalcData.techVI ?? '');
+            safeSetVal('wc-tech-I', d.warCalcData.techI); safeSetVal('wc-tech-II', d.warCalcData.techII); safeSetVal('wc-tech-III', d.warCalcData.techIII); safeSetVal('wc-tech-IV', d.warCalcData.techIV); safeSetVal('wc-tech-V', d.warCalcData.techV);
             safeSetVal('wc-mount-key', d.warCalcData.mountKey);
             safeSetVal('wc-merge-mount-total', d.warCalcData.mergeMountTotal);
 
             // Day 3
-            safeSetVal('wc-d3-forge-asc', d.warCalcData.d3ForgeAsc !== undefined ? d.warCalcData.d3ForgeAsc : 0);
-            if (typeof syncWarForgeDropdown === 'function') syncWarForgeDropdown(3);
             safeSetVal('wc-d3-forge-lv', d.warCalcData.d3ForgeLv || d.warCalcData.forgeLv || 20);
             safeSetVal('wc-d3-hammer', d.warCalcData.d3Hammer);
             if (d.warCalcData.d3SkillAsc !== undefined) safeSetVal('wc-d3-skill-asc', d.warCalcData.d3SkillAsc);
             safeSetVal('wc-d3-skill-lv', d.warCalcData.d3SkillLv);
             safeSetVal('wc-d3-skill-exp', d.warCalcData.d3SkillExp);
             safeSetVal('wc-d3-ticket', d.warCalcData.d3Ticket);
-            const colors = ['common', 'rare', 'epic', 'legendary', 'ultimate', 'mythic', 'heroic', 'infinite', 'eternal'];
+            const colors = ['common', 'rare', 'epic', 'legendary', 'ultimate', 'mythic'];
             if (d.warCalcData.hatch) colors.forEach((c, i) => safeSetVal(`wc-hatch-${c}`, d.warCalcData.hatch[i]));
             safeSetVal('wc-merge-pet-total', d.warCalcData.mergePetTotal);
 
             // Day 4
-            safeSetVal('wc-d4-forge-asc', d.warCalcData.d4ForgeAsc !== undefined ? d.warCalcData.d4ForgeAsc : 0);
-            if (typeof syncWarForgeDropdown === 'function') syncWarForgeDropdown(4);
             safeSetVal('wc-d4-forge-lv', d.warCalcData.d4ForgeLv || d.warCalcData.forgeLv || 20);
             safeSetVal('wc-d4-forge-nodes', d.warCalcData.d4ForgeNodes || 0);
             safeSetVal('wc-d4-forge-gem', d.warCalcData.d4ForgeGem);
@@ -601,11 +568,9 @@ function loadState(d) {
             safeSetVal('wc-d4-merge-mount-total', d.warCalcData.d4MergeMountTotal);
 
             // Day 5
-            safeSetVal('wc-d5-forge-asc', d.warCalcData.d5ForgeAsc !== undefined ? d.warCalcData.d5ForgeAsc : 0);
-            if (typeof syncWarForgeDropdown === 'function') syncWarForgeDropdown(5);
             safeSetVal('wc-d5-forge-lv', d.warCalcData.d5ForgeLv || d.warCalcData.forgeLv || 20);
             safeSetVal('wc-d5-hammer', d.warCalcData.d5Hammer);
-            safeSetVal('wc-d5-tech-I', d.warCalcData.d5TechI); safeSetVal('wc-d5-tech-II', d.warCalcData.d5TechII); safeSetVal('wc-d5-tech-III', d.warCalcData.d5TechIII); safeSetVal('wc-d5-tech-IV', d.warCalcData.d5TechIV); safeSetVal('wc-d5-tech-V', d.warCalcData.d5TechV); safeSetVal('wc-d5-tech-VI', d.warCalcData.d5TechVI ?? '');
+            safeSetVal('wc-d5-tech-I', d.warCalcData.d5TechI); safeSetVal('wc-d5-tech-II', d.warCalcData.d5TechII); safeSetVal('wc-d5-tech-III', d.warCalcData.d5TechIII); safeSetVal('wc-d5-tech-IV', d.warCalcData.d5TechIV); safeSetVal('wc-d5-tech-V', d.warCalcData.d5TechV);
             if (d.warCalcData.d5Hatch) colors.forEach((c, i) => safeSetVal(`wc-d5-hatch-${c}`, d.warCalcData.d5Hatch[i]));
             safeSetVal('wc-d5-merge-pet-total', d.warCalcData.d5MergePetTotal);
         }
@@ -632,14 +597,14 @@ function loadState(d) {
                 if (typeof updateMergeNameOptions === 'function') updateMergeNameOptions('fodder');
                 safeSetVal('merge-fodder-id', d.petData.mergePet.fId); safeSetVal('merge-fodder-lvl', d.petData.mergePet.fLvl); safeSetVal('merge-fodder-exp', d.petData.mergePet.fExp);
 
-                const colors = ['common', 'rare', 'epic', 'legendary', 'ultimate', 'mythic'];
+                const colors =['common', 'rare', 'epic', 'legendary', 'ultimate', 'mythic'];
                 if (d.petData.mergePet.bulk) colors.forEach((c, i) => safeSetVal(`bulk-${c}`, d.petData.mergePet.bulk[i]));
             }
 
             if (d.petData.mergeMount) {
                 safeSetVal('mount-target-rarity', d.petData.mergeMount.tRarity); safeSetVal('mount-target-lvl', d.petData.mergeMount.tLvl); safeSetVal('mount-target-exp', d.petData.mergeMount.tExp);
                 safeSetVal('mount-fodder-rarity', d.petData.mergeMount.fRarity); safeSetVal('mount-fodder-lvl', d.petData.mergeMount.fLvl); safeSetVal('mount-fodder-exp', d.petData.mergeMount.fExp);
-                const colors = ['common', 'rare', 'epic', 'legendary', 'ultimate', 'mythic'];
+                const colors =['common', 'rare', 'epic', 'legendary', 'ultimate', 'mythic'];
                 if (d.petData.mergeMount.bulk) colors.forEach((c, i) => safeSetVal(`bulk-mount-${c}`, d.petData.mergeMount.bulk[i]));
             }
         }
@@ -647,35 +612,35 @@ function loadState(d) {
 
     try {
         if (d.summonData) {
-            if (d.summonData.skill) {
-                if (d.summonData.skill.asc !== undefined) safeSetVal('sum-skill-asc', d.summonData.skill.asc);
-                safeSetVal('sum-skill-lvl', d.summonData.skill.lvl);
-                safeSetVal('sum-skill-exp', d.summonData.skill.exp);
-                safeSetVal('sum-skill-res', d.summonData.skill.res);
-                if (d.summonData.skill.prob !== undefined) safeSetVal('sum-skill-prob', d.summonData.skill.prob);
-                if (d.summonData.skill.targetAsc !== undefined) safeSetVal('sum-skill-target-asc', d.summonData.skill.targetAsc);
-                safeSetVal('sum-skill-target-lv', d.summonData.skill.targetLv);
+            if(d.summonData.skill) { 
+                if(d.summonData.skill.asc !== undefined) safeSetVal('sum-skill-asc', d.summonData.skill.asc);
+                safeSetVal('sum-skill-lvl', d.summonData.skill.lvl); 
+                safeSetVal('sum-skill-exp', d.summonData.skill.exp); 
+                safeSetVal('sum-skill-res', d.summonData.skill.res); 
+                if(d.summonData.skill.prob !== undefined) safeSetVal('sum-skill-prob', d.summonData.skill.prob); 
+                if(d.summonData.skill.targetAsc !== undefined) safeSetVal('sum-skill-target-asc', d.summonData.skill.targetAsc);
+                safeSetVal('sum-skill-target-lv', d.summonData.skill.targetLv); 
             }
-            if (d.summonData.pet) {
-                if (d.summonData.pet.asc !== undefined) safeSetVal('sum-pet-asc', d.summonData.pet.asc);
-                safeSetVal('sum-pet-lvl', d.summonData.pet.lvl);
-                safeSetVal('sum-pet-exp', d.summonData.pet.exp);
-                safeSetVal('sum-pet-res', d.summonData.pet.res);
-                if (d.summonData.pet.prob !== undefined) safeSetVal('sum-pet-prob', d.summonData.pet.prob);
-                if (d.summonData.pet.targetAsc !== undefined) safeSetVal('sum-pet-target-asc', d.summonData.pet.targetAsc);
-                safeSetVal('sum-pet-target-lv', d.summonData.pet.targetLv);
+            if(d.summonData.pet) { 
+                if(d.summonData.pet.asc !== undefined) safeSetVal('sum-pet-asc', d.summonData.pet.asc);
+                safeSetVal('sum-pet-lvl', d.summonData.pet.lvl); 
+                safeSetVal('sum-pet-exp', d.summonData.pet.exp); 
+                safeSetVal('sum-pet-res', d.summonData.pet.res); 
+                if(d.summonData.pet.prob !== undefined) safeSetVal('sum-pet-prob', d.summonData.pet.prob); 
+                if(d.summonData.pet.targetAsc !== undefined) safeSetVal('sum-pet-target-asc', d.summonData.pet.targetAsc);
+                safeSetVal('sum-pet-target-lv', d.summonData.pet.targetLv); 
             }
-            if (d.summonData.mount) {
-                if (d.summonData.mount.asc !== undefined) safeSetVal('sum-mount-asc', d.summonData.mount.asc);
-                safeSetVal('sum-mount-lvl', d.summonData.mount.lvl);
-                safeSetVal('sum-mount-exp', d.summonData.mount.exp);
-                safeSetVal('sum-mount-res', d.summonData.mount.res);
-                if (d.summonData.mount.prob !== undefined) safeSetVal('sum-mount-prob', d.summonData.mount.prob);
-                if (d.summonData.mount.targetAsc !== undefined) safeSetVal('sum-mount-target-asc', d.summonData.mount.targetAsc);
-                safeSetVal('sum-mount-target-lv', d.summonData.mount.targetLv);
+            if(d.summonData.mount) { 
+                if(d.summonData.mount.asc !== undefined) safeSetVal('sum-mount-asc', d.summonData.mount.asc);
+                safeSetVal('sum-mount-lvl', d.summonData.mount.lvl); 
+                safeSetVal('sum-mount-exp', d.summonData.mount.exp); 
+                safeSetVal('sum-mount-res', d.summonData.mount.res); 
+                if(d.summonData.mount.prob !== undefined) safeSetVal('sum-mount-prob', d.summonData.mount.prob); 
+                if(d.summonData.mount.targetAsc !== undefined) safeSetVal('sum-mount-target-asc', d.summonData.mount.targetAsc);
+                safeSetVal('sum-mount-target-lv', d.summonData.mount.targetLv); 
             }
         }
-    } catch (e) {}
+    } catch(e) {}
 
     try {
         if (d.equipmentData) {
@@ -691,20 +656,8 @@ function loadState(d) {
             safeSetVal('eq-gloves-tier', d.equipmentData.gloves?.tier); safeSetVal('eq-gloves-lvl', d.equipmentData.gloves?.lvl);
             safeSetVal('eq-neck-tier', d.equipmentData.neck?.tier); safeSetVal('eq-neck-lvl', d.equipmentData.neck?.lvl);
             safeSetVal('eq-ring-tier', d.equipmentData.ring?.tier); safeSetVal('eq-ring-lvl', d.equipmentData.ring?.lvl);
-            safeSetVal('eq-avg-tier', d.equipmentData.avgTier || 'Quantum');
+            safeSetVal('eq-avg-tier', d.equipmentData.avgTier || 'Quantum'); 
             safeSetVal('eq-avg-weapon-type', d.equipmentData.avgWeapon || 'Ranged');
-        }
-    } catch (e) {}
-
-    try {
-        if (d.gemData) {
-            safeSetVal('calc-gem-input', d.gemData.gemInput ?? '');
-            safeSetVal('calc-time-d', d.gemData.timeD ?? '');
-            safeSetVal('calc-time-h', d.gemData.timeH ?? '');
-            safeSetVal('calc-time-m', d.gemData.timeM ?? '');
-            safeSetVal('calc-time-s', d.gemData.timeS ?? '');
-            safeSetVal('calc-egg-gem-time-input', d.gemData.eggGemTimeInput ?? '');
-            safeSetVal('calc-egg-gem-input', d.gemData.eggGemInput ?? '');
         }
     } catch (e) {}
 
@@ -714,32 +667,25 @@ function loadState(d) {
     if (!document.getElementById('start-date').value) safeSetVal('start-date', nowIso);
     if (document.getElementById('calc-start-date') && !document.getElementById('calc-start-date').value) safeSetVal('calc-start-date', nowIso);
     if (document.getElementById('egg-date-desktop') && !document.getElementById('egg-date-desktop').value) safeSetVal('egg-date-desktop', nowIso);
+    
+    try { const treeToLoad = d.activeTree || 'forge'; if (typeof switchTree === 'function') switchTree(treeToLoad); } catch(e) {}
 
-    try { const treeToLoad = d.activeTree || 'forge'; if (typeof switchTree === 'function') switchTree(treeToLoad); } catch (e) {}
-
-    try { if (typeof updateCalculations === 'function') updateCalculations(); } catch (e) {}
-    try { if (typeof updateCalculator === 'function') updateCalculator(); } catch (e) {}
-    try { if (typeof renderEggLog === 'function') renderEggLog(); } catch (e) {}
-    try { if (typeof updateDaily === 'function') updateDaily(); } catch (e) {}
-    try { if (typeof updateWeekly === 'function') updateWeekly(); } catch (e) {}
-    try { if (typeof updateWarCalc === 'function') updateWarCalc(); } catch (e) {}
-    try { if (typeof updatePetMount === 'function') updatePetMount(); } catch (e) {}
-    try { if (typeof updateMergeResult === 'function') updateMergeResult(); } catch (e) {}
-    try { if (typeof updateMountMergeResult === 'function') updateMountMergeResult(); } catch (e) {}
-    try { if (typeof updateEquipment === 'function') updateEquipment(); } catch (e) {}
-
-    try {
+    try { if (typeof updateCalculations === 'function') updateCalculations(); } catch(e) {}
+    try { if (typeof updateCalculator === 'function') updateCalculator(); } catch(e) {}
+    try { if (typeof renderEggLog === 'function') renderEggLog(); } catch(e) {}
+    try { if (typeof updateDaily === 'function') updateDaily(); } catch(e) {} 
+    try { if (typeof updateWeekly === 'function') updateWeekly(); } catch(e) {}
+    try { if (typeof updateWarCalc === 'function') updateWarCalc(); } catch(e) {}
+    try { if (typeof updatePetMount === 'function') updatePetMount(); } catch(e) {}
+    try { if (typeof updateMergeResult === 'function') updateMergeResult(); } catch(e) {}
+    try { if (typeof updateMountMergeResult === 'function') updateMountMergeResult(); } catch(e) {}
+    try { if (typeof updateEquipment === 'function') updateEquipment(); } catch(e) {}
+    
+    try { 
         if (typeof updateAscensionCaps === 'function') { updateAscensionCaps('skill'); updateAscensionCaps('pet'); updateAscensionCaps('mount'); }
         if (typeof updateSummonCap === 'function') { updateSummonCap('skill'); updateSummonCap('pet'); updateSummonCap('mount'); }
         if (typeof updateSummonCalc === 'function') { updateSummonCalc('skill'); updateSummonCalc('pet'); updateSummonCalc('mount'); }
-    } catch (e) {}
-
-    try {
-        if (typeof updateGemToTime === 'function') updateGemToTime();
-        if (typeof updateTimeToGem === 'function') updateTimeToGem();
-        if (typeof updateEggGemToTime === 'function') updateEggGemToTime();
-        if (typeof updateGemsToEggs === 'function') updateGemsToEggs();
-    } catch (e) {}
+    } catch(e) {}
 }
 
 function wipeSlateClean() {
@@ -750,7 +696,7 @@ function wipeSlateClean() {
     window.missionSlotsMemory = {};
     window.forgeGemsMemory = {};
     window.ongoingForgeSnapshot = null;
-    window.refTablePrefs = {};
+    window.refTablePrefs = {}; 
     if (typeof warConfig !== 'undefined') { warConfig = { day: 2, hour: 12, min: 0, ampm: 'AM' }; }
 
     const inputIds = [
@@ -761,11 +707,11 @@ function wipeSlateClean() {
         'asc-skill-asc', 'asc-skill-lv', 'asc-skill-exp', 'asc-skill-inv', 'asc-skill-target-asc', 'asc-skill-target-lv',
         'asc-pet-asc', 'asc-pet-lv', 'asc-pet-exp', 'asc-pet-inv', 'asc-pet-target-asc', 'asc-pet-target-lv',
         'asc-mount-asc', 'asc-mount-lv', 'asc-mount-exp', 'asc-mount-inv', 'asc-mount-target-asc', 'asc-mount-target-lv',
-        'wc-d1-forge-asc', 'wc-d1-forge-lv', 'wc-hammer', 'wc-dungeon-key', 'wc-skill-asc', 'wc-skill-lv', 'wc-skill-exp', 'wc-ticket',
-        'wc-d2-forge-asc', 'wc-d2-forge-lv', 'wc-forge-nodes', 'wc-forge-gem', 'wc-tech-I', 'wc-tech-II', 'wc-tech-III', 'wc-tech-IV', 'wc-tech-V', 'wc-tech-VI', 'wc-mount-key', 'wc-merge-mount-total',
-        'wc-d3-forge-asc', 'wc-d3-forge-lv', 'wc-d3-hammer', 'wc-d3-skill-asc', 'wc-d3-skill-lv', 'wc-d3-skill-exp', 'wc-d3-ticket', 'wc-merge-pet-total',
-        'wc-d4-forge-asc', 'wc-d4-forge-lv', 'wc-d4-forge-nodes', 'wc-d4-forge-gem', 'wc-d4-dungeon-key', 'wc-d4-mount-key', 'wc-d4-merge-mount-total',
-        'wc-d5-forge-asc', 'wc-d5-forge-lv', 'wc-d5-hammer', 'wc-d5-tech-I', 'wc-d5-tech-II', 'wc-d5-tech-III', 'wc-d5-tech-IV', 'wc-d5-tech-V', 'wc-d5-tech-VI', 'wc-d5-merge-pet-total',
+        'wc-d1-forge-lv', 'wc-hammer', 'wc-dungeon-key', 'wc-skill-asc', 'wc-skill-lv', 'wc-skill-exp', 'wc-ticket',
+        'wc-d2-forge-lv', 'wc-forge-nodes', 'wc-forge-gem', 'wc-tech-I', 'wc-tech-II', 'wc-tech-III', 'wc-tech-IV', 'wc-tech-V', 'wc-mount-key', 'wc-merge-mount-total',
+        'wc-d3-forge-lv', 'wc-d3-hammer', 'wc-d3-skill-asc', 'wc-d3-skill-lv', 'wc-d3-skill-exp', 'wc-d3-ticket', 'wc-merge-pet-total',
+        'wc-d4-forge-lv', 'wc-d4-forge-nodes', 'wc-d4-forge-gem', 'wc-d4-dungeon-key', 'wc-d4-mount-key', 'wc-d4-merge-mount-total',
+        'wc-d5-forge-lv', 'wc-d5-hammer', 'wc-d5-tech-I', 'wc-d5-tech-II', 'wc-d5-tech-III', 'wc-d5-tech-IV', 'wc-d5-tech-V', 'wc-d5-merge-pet-total',
         'pet-ascension', 'mount-ascension',
         'pet-1-rarity', 'pet-1-id', 'pet-1-lvl', 'pet-1-exp',
         'pet-2-rarity', 'pet-2-id', 'pet-2-lvl', 'pet-2-exp',
@@ -779,28 +725,19 @@ function wipeSlateClean() {
         'sum-mount-asc', 'sum-mount-lvl', 'sum-mount-exp', 'sum-mount-res', 'sum-mount-prob', 'sum-mount-target-asc', 'sum-mount-target-lv',
         'eq-ascension', 'eq-helmet-tier', 'eq-helmet-lvl', 'eq-armor-tier', 'eq-armor-lvl', 'eq-boots-tier', 'eq-boots-lvl',
         'eq-belt-tier', 'eq-belt-lvl', 'eq-weapon-type', 'eq-weapon-tier', 'eq-weapon-lvl', 'eq-gloves-tier', 'eq-gloves-lvl',
-        'eq-neck-tier', 'eq-neck-lvl', 'eq-ring-tier', 'eq-ring-lvl', 'eq-avg-tier', 'eq-avg-weapon-type',
-        'calc-gem-input', 'calc-time-d', 'calc-time-h', 'calc-time-m', 'calc-time-s',
-        'calc-egg-gem-time-input', 'calc-egg-gem-input'
+        'eq-neck-tier', 'eq-neck-lvl', 'eq-ring-tier', 'eq-ring-lvl', 'eq-avg-tier', 'eq-avg-weapon-type'
     ];
 
-    [
-        'war-personal', 'war-win', 'war-lose', 'mission',
-        'pot-mission', 'pot-personal', 'pot-win', 'pot-lose', 'pot-race',
-        'egg-timer-common', 'egg-timer-rare', 'egg-timer-epic',
-        'egg-timer-legendary', 'egg-timer-ultimate', 'egg-timer-mythic',
-        'egg-timer-heroic', 'egg-timer-infinite', 'egg-timer-eternal'
-    ].forEach(k => inputIds.push(`ct-${k}`));
+    ['war-personal', 'war-win', 'war-lose', 'mission', 'pot-mission', 'pot-personal', 'pot-win', 'pot-lose', 'pot-race'].forEach(k => inputIds.push(`ct-${k}`));
     ['gold', 'ticket', 'egg', 'pot', 'key', 'gp', 'rally'].forEach(k => inputIds.push(`ms-slot-${k}`));
-    ['common', 'rare', 'epic', 'legendary', 'ultimate', 'mythic', 'heroic', 'infinite', 'eternal'].forEach(c => { inputIds.push(`wc-hatch-${c}`, `wc-d5-hatch-${c}`); });
-    ['common', 'rare', 'epic', 'legendary', 'ultimate', 'mythic'].forEach(c => { inputIds.push(`bulk-${c}`, `bulk-mount-${c}`); });
+    ['common', 'rare', 'epic', 'legendary', 'ultimate', 'mythic'].forEach(c => { inputIds.push(`wc-hatch-${c}`, `wc-d5-hatch-${c}`, `bulk-${c}`, `bulk-mount-${c}`); });
 
     inputIds.forEach(id => {
         const el = document.getElementById(id);
         if (el) {
             el.setAttribute('autocomplete', 'off'); // Prevent browser auto-fill issues
             if (el.tagName === 'SELECT' && el.options.length > 0) {
-
+                
                 let hasEmpty = Array.from(el.options).some(opt => opt.value === '');
                 el.value = hasEmpty ? '' : el.options[0].value;
             } else {
